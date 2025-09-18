@@ -1,0 +1,272 @@
+# Advanced LightGBM Model Configuration
+# This file contains all configurable parameters for the project
+
+# Project Information
+project:
+  name: "Advanced LightGBM Model for Large Datasets"
+  version: "2.0.0"
+  description: "Modern LightGBM implementation with hyperparameter optimization and comprehensive evaluation"
+  author: "AI Project Team"
+
+# Data Configuration
+data:
+  # Data generation settings
+  generation:
+    random_state: 42
+    default_samples: 100000
+    default_features: 50
+    
+  # Dataset types and their configurations
+  datasets:
+    financial:
+      samples: 100000
+      features: 50
+      target_name: "default_risk"
+      description: "Financial credit risk assessment dataset"
+      
+    ecommerce:
+      samples: 80000
+      features: 40
+      target_name: "will_churn"
+      description: "E-commerce customer churn prediction dataset"
+      
+    healthcare:
+      samples: 50000
+      features: 60
+      target_name: "high_risk"
+      description: "Healthcare risk assessment dataset"
+      
+    iot_sensors:
+      samples: 200000
+      features: 30
+      target_name: "is_anomaly"
+      description: "IoT sensor anomaly detection dataset"
+  
+  # Data preprocessing
+  preprocessing:
+    test_size: 0.2
+    validation_size: 0.1
+    stratify: true
+    shuffle: true
+    scale_features: false  # LightGBM doesn't require scaling
+
+# Model Configuration
+model:
+  # Task types supported
+  supported_tasks: ["binary", "multiclass", "regression"]
+  default_task: "binary"
+  
+  # Default LightGBM parameters
+  default_params:
+    boosting_type: "gbdt"
+    objective: "binary"  # Will be set based on task
+    metric: "binary_logloss"  # Will be set based on task
+    num_leaves: 31
+    learning_rate: 0.05
+    feature_fraction: 0.9
+    bagging_fraction: 0.8
+    bagging_freq: 5
+    verbose: -1
+    random_state: 42
+    n_jobs: -1
+    force_col_wise: true  # Latest LightGBM optimization
+    
+  # Training parameters
+  training:
+    num_boost_round: 1000
+    early_stopping_rounds: 50
+    verbose_eval: 100
+    
+  # Task-specific parameters
+  binary_classification:
+    objective: "binary"
+    metric: "binary_logloss"
+    is_unbalance: true
+    
+  multiclass_classification:
+    objective: "multiclass"
+    metric: "multi_logloss"
+    
+  regression:
+    objective: "regression"
+    metric: "rmse"
+
+# Hyperparameter Optimization Configuration
+optimization:
+  # Optuna settings
+  optuna:
+    n_trials: 100
+    timeout: 3600  # 1 hour timeout
+    sampler: "TPESampler"
+    pruner: "MedianPruner"
+    
+  # Parameter search spaces
+  search_space:
+    learning_rate:
+      type: "float"
+      low: 0.01
+      high: 0.3
+      log: true
+      
+    num_leaves:
+      type: "int"
+      low: 10
+      high: 300
+      
+    max_depth:
+      type: "int"
+      low: 3
+      high: 15
+      
+    min_child_samples:
+      type: "int"
+      low: 5
+      high: 100
+      
+    min_child_weight:
+      type: "float"
+      low: 0.01
+      high: 10.0
+      
+    subsample:
+      type: "float"
+      low: 0.5
+      high: 1.0
+      
+    colsample_bytree:
+      type: "float"
+      low: 0.5
+      high: 1.0
+      
+    reg_alpha:
+      type: "float"
+      low: 0.0
+      high: 10.0
+      
+    reg_lambda:
+      type: "float"
+      low: 0.0
+      high: 10.0
+
+# Cross-Validation Configuration
+cross_validation:
+  n_folds: 5
+  shuffle: true
+  stratified: true
+  random_state: 42
+
+# Evaluation Configuration
+evaluation:
+  # Metrics to compute
+  classification_metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "roc_auc"
+    - "confusion_matrix"
+    - "classification_report"
+    
+  regression_metrics:
+    - "rmse"
+    - "mae"
+    - "r2_score"
+    - "mean_absolute_percentage_error"
+    
+  # Visualization settings
+  plots:
+    feature_importance_top_n: 20
+    figsize: [10, 8]
+    dpi: 300
+    save_format: "png"
+
+# MLflow Configuration
+mlflow:
+  tracking_uri: "sqlite:///mlflow.db"
+  experiment_name: "LightGBM_Experiments"
+  artifact_location: "./mlruns"
+  
+  # Auto-logging settings
+  autolog:
+    log_input_examples: true
+    log_model_signatures: true
+    log_models: true
+    disable: false
+    exclusive: false
+    disable_for_unsupported_versions: false
+    silent: false
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/lightgbm_model.log"
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
+
+# Streamlit App Configuration
+streamlit:
+  page_title: "Advanced LightGBM Model Trainer"
+  page_icon: "🚀"
+  layout: "wide"
+  initial_sidebar_state: "expanded"
+  
+  # Theme settings
+  theme:
+    primary_color: "#1f77b4"
+    background_color: "#ffffff"
+    secondary_background_color: "#f0f2f6"
+    text_color: "#262730"
+
+# Database Configuration
+database:
+  sqlite:
+    path: "data/mock_datasets.db"
+    timeout: 30
+    
+  # Table configurations
+  tables:
+    metadata_table: "dataset_metadata"
+    
+# File Paths
+paths:
+  data_dir: "data"
+  models_dir: "models"
+  logs_dir: "logs"
+  plots_dir: "plots"
+  config_dir: "config"
+  
+  # File patterns
+  model_extension: ".joblib"
+  data_extension: ".csv"
+  plot_extension: ".png"
+
+# Performance Settings
+performance:
+  # Memory management
+  max_memory_usage: "8GB"
+  
+  # Parallel processing
+  n_jobs: -1  # Use all available cores
+  
+  # Batch processing
+  batch_size: 10000
+  
+# Reproducibility
+reproducibility:
+  random_state: 42
+  numpy_seed: 42
+  python_hash_seed: 42
+
+# Development Settings
+development:
+  debug: false
+  profiling: false
+  testing: false
+  
+  # Quick testing configurations
+  quick_test:
+    samples: 1000
+    features: 10
+    trials: 10
+    cv_folds: 3
